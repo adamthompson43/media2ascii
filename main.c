@@ -44,9 +44,61 @@ int main(int argc, char **argv)
         }
     }
 
+    // Downscaling!
+    // Terminal characters are about twice as tall as they are wide, so each block is twice as tall as it is wide.
+    int cols = 100;
+    if (cols > width) {
+        cols = width;   // can't have more columns than pixels
+    }
+    float cell_w = (float)width / cols;
+    float cell_h = cell_w * 2;
+    int rows = (int)(height / cell_h);
+    if (rows < 1) {
+        rows = 1;
+    }
+
+    unsigned char *small = malloc(cols * rows);
+
+    if (small == NULL) {
+        fprintf(stderr, "Error allocating memory for downscaled image\n");
+        stbi_image_free(pixels);
+        free(gray);
+        return 1;
+    }
+
+    for (int row = 0; row < rows; row++) {
+        for (int col = 0; col < cols; col++) {
+            int x0 = (int)(col * cell_w);
+            int x1 = (int)((col + 1) * cell_w);
+            int y0 = (int)(row * cell_h);
+            int y1 = (int)((row + 1) * cell_h);
+            if (x1 > width)  x1 = width;
+            if (y1 > height) y1 = height;
+
+            // Average every gray pixel in the block.
+            long sum = 0;
+            int count = 0;
+            for (int y = y0; y < y1; y++) {
+                for (int x = x0; x < x1; x++) {
+                    sum += gray[y * width + x];
+                    count++;
+                }
+            }
+            small[row * cols + col] = (unsigned char)(sum / count);
+        }
+    }
+
+    // preview
+    for (int row = 0; row < rows; row++) {
+        for (int col = 0; col < cols; col++) {
+            putchar(small[row * cols + col] >= 128 ? '#' : ' ');
+        }
+        putchar('\n');
+    }
 
     stbi_image_free(pixels);
     free(gray);
+    free(small);
 
     return 0;
 }
