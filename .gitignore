@@ -1,0 +1,19 @@
+# Build output
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+build/
+
+# Test media (big files, and you may not have the rights to share them)
+*.mp4
+*.mkv
+*.webm
+*.wav
+media/
+
+# Editor
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
