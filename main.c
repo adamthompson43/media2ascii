@@ -44,10 +44,6 @@ int main(int argc, char **argv)
         }
     }
 
-    // Sanity check: sample a few pixels (0 = black, 255 = white).
-    printf("Gray top-left: %d\n", gray[0]);
-    printf("Gray centre: %d\n", gray[(height / 2) * width + width / 2]);
-    printf("Gray bottom-right: %d\n", gray[width * height - 1]);
 
     stbi_image_free(pixels);
     free(gray);
