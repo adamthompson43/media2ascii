@@ -3,6 +3,7 @@
 #include "stb_image.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 
 int main(int argc, char **argv)
@@ -88,17 +89,35 @@ int main(int argc, char **argv)
         }
     }
 
-    // preview
+    const char *ramp = " .:-=+*#%@";
+    int len = strlen(ramp);
+
+    char *out = malloc(rows * (cols + 1) + 1);
+
+    if (out == NULL) {
+        fprintf(stderr, "Error allocating memory for output\n");
+        stbi_image_free(pixels);
+        free(gray);
+        free(small);
+        return 1;
+    }
+
+    int pos = 0;
     for (int row = 0; row < rows; row++) {
         for (int col = 0; col < cols; col++) {
-            putchar(small[row * cols + col] >= 128 ? '#' : ' ');
+            int index = small[row * cols + col] * (len - 1) / 255;
+            out[pos++] = ramp[index];
         }
-        putchar('\n');
+        out[pos++] = '\n';
     }
+    out[pos] = '\0';
+
+    fputs(out, stdout);
 
     stbi_image_free(pixels);
     free(gray);
     free(small);
+    free(out);
 
     return 0;
 }
